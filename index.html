@@ -1,0 +1,174 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>🎄 打工人专属圣诞许愿树</title>
+<meta name="description" content="听说点一下，明年只加薪，不加班。🎁">
+<meta property="og:title" content="🎄 打工人专属圣诞许愿树">
+<meta property="og:description" content="听说点一下，明年只加薪，不加班。🎁">
+<meta property="og:image" content="https://duang28.github.io/off-duty-tree/cover.jpg">
+<meta property="og:type" content="website">
+<style>*{box-sizing:border-box;margin:0}html,body{background:#021311;overflow:hidden}main{position:relative;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}nav{position:relative;margin:0 auto;max-width:860px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;color:#fff8e7;font:12px monospace;letter-spacing:1px;pointer-events:none}button{pointer-events:auto;border:1px solid #ffffff42;border-radius:32px;color:#fff8eb;background:#00191350;font:500 14px system-ui,sans-serif;padding:0 15px;min-height:44px;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.95)}button[aria-pressed=true]{background:#ffffff22}button:focus-visible{outline:2px solid #fff}</style><main>
+<canvas width="1080" height="1560" aria-label="圣诞许愿树 · 轻触抽取打工人圣诞愿望，左右拖动旋转圣诞树"></canvas><nav>ART LABORATORY<button id="sound" title="铃儿响叮当 · Jingle Bells" aria-pressed="false">♫ 音乐</button></nav>
+<audio id="song" loop preload="auto" src="bells.mp3"></audio>
+</main><script>
+const cv=document.querySelector('canvas'),c=cv.getContext('2d'),{sin,cos,exp,PI,pow,abs,min,max}=Math,T=2*PI,mono='"Menlo","DejaVu Sans Mono",monospace',face='"Arial","DejaVu Sans","Noto Sans CJK SC",sans-serif',emoji='"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji"',pink='#ffa3c7',mint='#7affdf',ice='#d7eeff',gold='#ffe196',violet='#bfabff'
+let seed=421,rand=()=> (seed=seed*16807%2147483647)/2147483647,S=x=>(x=min(1,max(0,x)),x*x*(3-2*x)),bounce=x=>x<0?0:1-exp(-7*x)*(cos(12*x)+.58*sin(12*x)),mix=(x,y,f)=>x+(y-x)*f
+function layer(w,h){let v=document.createElement('canvas');v.width=w;v.height=h;return v}
+function haze(g,x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');g.fillStyle=a;g.fillRect(x-r,y-r,2*r,2*r)}
+let bg=layer(1080,1560),g=bg.getContext('2d');g.scale(1.5,1.5);g.fillStyle='#080921';g.fillRect(0,0,720,1040)
+haze(g,358,492,520,'#28226b');haze(g,228,607,345,'#16436799');haze(g,475,655,302,'#66388766');haze(g,350,227,210,'#51418088')
+for(let i=0;i<45000;i++){g.fillStyle=i%2?'#ffffff0a':'#00000011';g.fillRect(rand()*720,rand()*1040,.8,.8)}
+let cache=new Map
+function glyph(txt,x,y,size,col=ice,font=mono,angle=0,shine=0,align=0){
+ if(!txt||size<.4)return
+ let key=[txt,col,font,shine,size>40].join('|'),v=cache.get(key),u=size>40?128:64
+ if(!v){let f=u+'px '+font;g.font=f;v=layer(Math.ceil(g.measureText(txt).width)+u,u*2);let p=v.getContext('2d');p.font=f;p.textAlign='center';p.textBaseline='middle';p.fillStyle=col;if(shine){p.shadowBlur=u*.23;p.shadowColor=col}p.fillText(txt,v.width/2,u+2);cache.set(key,v)}
+ c.save();c.translate(x,y);c.rotate(angle);c.scale(size/u,size/u);c.drawImage(v,align?(align<0?-u/2:-v.width+u/2):-v.width/2,-u);c.restore()
+}
+function flare(x,y,r,col,ang=0){c.save();c.translate(x,y);c.rotate(ang);c.fillStyle=col;c.beginPath();c.moveTo(0,-r);let l=r*.09;c.quadraticCurveTo(l,-l,r,0);c.quadraticCurveTo(l,l,0,r);c.quadraticCurveTo(-l,l,-r,0);c.quadraticCurveTo(-l,-l,0,-r);c.fill();c.restore()}
+let emerald=1,film=false
+const hues=new Map([[ice,'#fff8e7'],[mint,'#8ef5ce'],[pink,'#ff786b'],[violet,'#8ef5ce'],[gold,'#ffda85']])
+function label(txt,x,y,size,col=ice,font=mono,angle=0,shine=0,align=0){
+ let dest=hues.get(col)
+ if(!dest||!emerald||font===emoji)return glyph(txt,x,y,size,col,font,angle,shine,align)
+ if(emerald<1){let old=c.globalAlpha;c.globalAlpha=old*(1-emerald);glyph(txt,x,y,size,col,font,angle,shine,align);c.globalAlpha=old*emerald;glyph(txt,x,y,size,dest,font,angle,shine,align);c.globalAlpha=old}
+ else glyph(txt,x,y,size,dest,font,angle,shine,align)
+}
+let sky=layer(360,520),p=sky.getContext('2d');p.scale(.5,.5)
+let base=p.createLinearGradient(0,0,0,1040);base.addColorStop(0,'#08745b');base.addColorStop(.44,'#032521');base.addColorStop(1,'#021311')
+function light(x,y,w,h,color,ang=0){p.save();p.translate(x,y);p.rotate(ang);p.scale(w,h);let l=p.createRadialGradient(0,0,0,0,0,1);l.addColorStop(0,color);l.addColorStop(1,color.slice(0,7)+'00');p.fillStyle=l;p.fillRect(-1,-1,2,2);p.restore()}
+function backdrop(a){
+ let pulse=.5-.5*cos(3*a)
+ if(emerald<1){
+ c.drawImage(bg,0,0,720,1040);c.globalAlpha=.23+.77*pulse
+ haze(c,399,357,495,'#9756ff75');haze(c,237,579,360,'#4bbdff58');haze(c,420,642,290,'#e850974a');c.globalAlpha=1}
+ if(emerald>0){
+ p.fillStyle=base;p.fillRect(0,0,720,1040)
+ light(600+105*sin(a),260+56*cos(a),116,550,'#00febc49',.66+.16*cos(a))
+ light(530+98*sin(a+.4),130,51,482,'#5effdc31',.63+.22*cos(a))
+ light(186+86*cos(a),134,128,510,'#23d8ae42',.53+.16*sin(a))
+ light(90+74*sin(a),442,90,548,'#14f98b29',.44+.2*cos(a))
+ light(382,502,349,365,'#07b48442');light(360,740,240+22*pulse,37,'#13efa85b');light(360,754,120,94,'#00e08e25')
+ c.globalAlpha=emerald;c.drawImage(sky,0,0,720,1040);c.globalAlpha=1}
+}
+
+let dust=Array.from({length:245},()=>[rand()*720,rand()*1040,rand(),rand()*T])
+let words=['OOO','zzz','payday','stress--','salary++','nap time','more PTO','coffee++','work less','earn more','Ctrl + Z Monday']
+let faces=['(^‿^)','(•ᴗ•)','(≧▽≦)','(◕‿◕)','(っ˘ω˘)','(>‿<)','(づ♡‿♡)づ','(˘▽˘)','(｡•ᴗ•｡)','(=^･ω･^=)','(っ •ᴗ• )っ']
+let icons=Array.from('💎💰🎀☕🔔🧸🎁💸🍪💻🎄'),tones=[gold,ice,mint,pink,ice,mint,violet,ice,pink,mint,ice]
+let rings=words.map((word,i)=>{
+ let rad=32+i*24,n=Math.round(T*rad/15),list=[],pos=0
+ function put(t,w,col,font,sz){list.push({t,w,col,font,sz,pos:pos+w/2});pos+=w}
+ function phrase(s,color){for(let ch of s)put(ch,1,color,mono,24)}
+ phrase(word,tones[i]);put(icons[i],2.75,gold,emoji,30);put(faces[i],faces[i].length*.84+1,ice,face,22);put('✦',2,gold,face,20)
+ let j=0;while(pos<n-4){phrase([' nap ',' $$ ',' off ',' zzz ',' PTO ',' bye '][(i+j)%6],tones[(i+j+3)%11]);put(icons[(i+4+j)%11],2.6,ice,emoji,28);j++}
+ return {list,rad,pos}
+})
+let rot=0,velocity=0,drag=false,burst=-100,clock=0,px=0
+
+const cn='"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
+const wishes=['愿你的工资和体重一样，偷偷上涨。','愿你的余额永远比昨天多。','愿所有「在吗」后面都跟着红包。','愿你只加薪，不加班。','愿你的年假和工作一样，永远做不完。','愿你每天都能睡到自然醒。','愿你的咖啡永远有人请。','愿下班后的手机，安静得像没交话费。','愿你上地铁就有座，出地铁就到家。','愿你摸鱼带薪，发呆有奖。','愿你的烦恼和头发一样，说掉就掉。','愿周一偶尔也能请个假。','愿你吃夜宵不胖，睡懒觉不慌。','愿电脑替你工作，工资照常打给你。','愿你所有的「收到」都能换成「到账」。','愿你的年终奖，大到需要横屏查看。','圣诞老人说，你今年值得一个超长假期。','愿所有的临时通知，都是提前放假。','愿你精神稳定，收入不稳定地暴涨。','愿你赚钱的速度，永远快过花钱的速度。']
+const day=[
+['08:00','alarm.ring()','再睡五分钟……','⏰','(-_-) zzZ','(－.－)'],
+['09:00','work.start()','人到了，魂还没到。','💻','(°ー°〃)','(°ロ°)'],
+['10:00','coffee++','正在加载灵魂……','☕','(っ˘ω˘)','(•‿•)'],
+['11:30','brain.off()','中午吃什么？','🍗','(っ≧▽≦)','(≧▽≦)'],
+['13:00','battery = 1%','饭后自动关机。','🪫','(－_－)','(－.－) zzZ'],
+['15:00','snack.time()','续命成功！','🍪','(っ•ᴗ•)っ','⊂(•ᴗ•⊂)'],
+['17:59','work.save()','蓄势待发。','⚡','(•̀ω•́)っ','⊂(•̀ω•́)'],
+['18:00','me.logout()','人已消失。','🏃','(っ≧▽≦)っ','⊂(≧▽≦⊂)'],
+['18:01','life.start()','生活满格，工作静音。','🎉','(っ≧▽≦)っ','⊂(≧▽≦⊂)']]
+
+let card=-1
+function jewel(t,r){
+ let yaw=.54*sin(t*1.9+rot),tilt=.16*cos(t*2.4),turn=.15*sin(t*1.4)
+ function point(x,y,z){let X=x*cos(yaw)+z*sin(yaw),Z=z*cos(yaw)-x*sin(yaw),Y=y*cos(tilt)-Z*sin(tilt);return [(X*cos(turn)-Y*sin(turn))*r,(X*sin(turn)+Y*cos(turn))*r]}
+ let pts=Array.from({length:10},(_,i)=>{let b=i*PI/5,k=i%2?.445:1;return point(k*sin(b),-k*cos(b),0)}),center=point(0,0,.39)
+ c.save();c.translate(360,127+3*sin(t*1.9));haze(c,0,0,121,'#ffa73160');haze(c,0,0,66,'#ffdf8a93')
+ c.save();c.scale(1,.038);haze(c,0,0,122,'#fff1beaf');c.restore()
+ for(let i=0;i<10;i++){let p=pts[i],q=pts[(i+1)%10],k=.5+.5*sin(i*2.31+2*yaw+t*1.6),l=c.createLinearGradient(...center,...p)
+ l.addColorStop(0,i%2?'#fffada':'#ffe786');l.addColorStop(.56,'hsl('+(35+19*k)+',100%,'+((i%2?69:44)+k*28)+'%)');l.addColorStop(1,i%2?'#fffbd1':'#ffcc55')
+ c.beginPath();c.moveTo(...center);c.lineTo(...p);c.lineTo(...q);c.closePath();c.fillStyle=l;c.fill();c.lineWidth=.66;c.strokeStyle='#fff5c7';c.stroke()}
+ let f=pow(.5+.5*sin(t*3),4);flare(...pts[2],4+f*13,'white');haze(c,...pts[2],8+f*16,'#fffde0bd');c.restore()
+}
+let w,h,ox,oy,unit,tx,ty,ts,land
+function fit(){
+ const box=cv.getBoundingClientRect(),style=getComputedStyle(cv.parentNode),px=key=>parseFloat(style[key])||0
+ let ratio=min(devicePixelRatio||1,2.5,Math.sqrt(2200000/(box.width*box.height)))
+ cv.width=Math.round(box.width*ratio);cv.height=Math.round(box.height*ratio)
+ w=cv.width;h=cv.height
+ let left=ratio*px('paddingLeft'),top=ratio*(px('paddingTop')+58),W=w-left-ratio*px('paddingRight'),H=h-top-ratio*px('paddingBottom')
+ land=W/H>1.35
+ const area=land?min(W,H*2.25):W
+ unit=min(area*(land?.50:1)/720,H/(land?738:993))
+ let gap=land?0:max(0,H-993*unit)
+ ox=left+W/2-(land?area*.245:0)-unit*360;oy=top+(land?(H-unit*738)/2:gap*.37)-unit*45
+ ts=land?min(area*.46/720,H/300):min(W/675,unit*1.1)
+ tx=left+W/2+(land?area*.245:0)-360*ts
+ ty=land?top+H*.5-ts*895:oy+unit*777+gap*.21-ts*777
+}
+fit();new ResizeObserver(fit).observe(cv.parentNode);window.addEventListener('resize',fit)
+function draw(t){
+ let a=t*T/20,fade=S((20-t)/.65)
+ c.setTransform(w/720,0,0,h/1040,0,0);c.globalAlpha=1;backdrop(a)
+ for(let [x,y,z,p] of dust){let X=x+10*sin(a+p),Y=(y+t/20*1040*(z>.92?2:1))%1040;c.globalAlpha=(.36+.26*sin(4*a+p))*(Y>800?.36:1);if(z>.94)flare(X,Y,3+3*z,ice,p+a);else{c.fillStyle=ice;c.fillRect(X,Y,z*2+.4,z*2+.4)}}
+ c.globalAlpha=1;c.setTransform(unit,0,0,unit,ox,oy)
+ let things=[],spin=rot+.295*(t-17.7)+.35*sin((t-17.7)*.56),open=S((t-.15)/.9)*fade
+ c.globalAlpha=open
+ for(let j=0;j<3;j++){c.strokeStyle=['#fed1a8aa','#ffa5bc77','#b7cdff44'][j];c.lineWidth=1.2;c.beginPath();c.ellipse(360,738,52+j*21,7+j*3,0,0,T);c.stroke()}
+ label('|||',360,717,26,gold,mono,0,1)
+ rings.forEach(({list,rad,pos},i)=>{
+ let d=t-.25-(10-i)*.44,h=S((19.8-t-i*.054)/.65),p=S(d/.78)*h;if(p<=0)return
+ let R=rad*bounce(d*.88)*h,mid=201+i*45+2.6*sin(a*3+i*.57),Y=mix(732,mid,p),s=spin-PI*(words[i].length+1)/pos+.12*sin(i*3)+(10-i)*.013*(t-17.7)+2.5*(1-p)
+ function project(b){let z=cos(b)*R,k=1150/(1150-z*.46);return [360+R*sin(b)*k,Y+z*.186+sin(2*b+i*.74+a*2)*(3+i*.36),z,k]}
+ c.globalAlpha=.25*p;c.strokeStyle=tones[i];c.lineWidth=.82;c.beginPath()
+ for(let j=0;j<=120;j++){let [x,y]=project(T*j/120);c.lineTo(x,y)}c.stroke()
+ for(let item of list){if(item.t==' ')continue
+ let b=item.pos*T/pos+s,[x,y,z,k]=project(b),front=cos(b),alpha=(.115+.885*S((front-.05)/.62))*p,angle=-.19*sin(b)+.075*cos(2*b+i*.74+a*2)
+ let scale=(.57+.43*abs(front))*k*min(1,rad*T/pos/20.7)*p
+ things.push({x,y,z,angle,alpha,item,size:item.sz*scale,shine:front>.75&&item.font!==emoji&&abs(t-6.4-(10-i)*.12)<.38})
+ }
+ for(let j=0;j<rad*.42;j++){let b=j*2.399+s,[x,y,z]=project(b);c.globalAlpha=p*(.35+.3*cos(a*5+j))*(cos(b)>.05?1:.43);flare(x,y+12*sin(42*j+i*9),1.1+2*(.5+.5*sin(j*32+a*4)),j%2?gold:mint)}
+ })
+ things.sort((l,r)=>l.z-r.z)
+ for(let {x,y,z,angle,alpha,item,size,shine} of things){c.globalAlpha=alpha;label(item.t,x,y,size,item.col,item.font,angle,shine?1:0)}
+ let top=bounce(t-6.3)*fade;c.globalAlpha=S((t-6.3)/.35)*fade
+ if(top>0){let Y=136+3*sin(a*3);jewel(t,52*top);for(let j=0;j<18;j++){let b=j*2.4+a,u=(j*.618+t*3/20)%1;c.globalAlpha=sin(u*PI)*fade;flare(360+sin(b)*u*87,Y+cos(b)*u*58,3,gold)}}
+ c.globalAlpha=fade
+ c.setTransform(ts,0,0,ts,tx,ty);let n=min(8,Math.floor(t/2)),dt=t-2*n,[when,cmd,caption,symbol,left,right]=day[n],offset=128-42*S((t-10)/4)
+ let age=(t-burst+20)%20,active=burst>=0&&age<2.65
+ c.globalAlpha=fade;label(left,360-offset,807,22,mint,face);label(right,360+offset,807,22,pink,face)
+ label(symbol,360,805,28*bounce(dt*1.5),ice,emoji)
+ if(n<8){label(when+'  > '+cmd.slice(0,Math.floor(dt*22))+(dt%1<.55?'_':' '),360,866,26,ice,mono)}
+ else{let e=bounce(dt*1.25);c.globalAlpha=S(dt/.32)*fade;label('Merry Christmas',360,865+18*(1-e),55*e,'#fff1d3','Georgia,"Times New Roman",serif',0,1)}
+ c.globalAlpha=active?1:fade;label(active?wishes[card]:caption,360,927,26,active?gold:ice,cn)
+ c.globalAlpha=.88;label(n===8?'18:01    /    life.start()':film?'O F F   D U T Y     /     2 0 2 6':'轻点抽愿望    ·    滑动旋转',360,990,22,violet,n===8||film?mono:cn)
+ c.setTransform(unit,0,0,unit,ox,oy);for(let start of [14.1,burst]){if(start<0)continue;let u=((t-start+20)%20)/2;if(u<0||u>1)continue;for(let j=0;j<24;j++){let p=u-j*.008;if(p<0)continue;let X=360+sin(j*21)*320*(1-exp(-3*p)),Y=796-(720+270*cos(j*24))*p+253*p*p;c.globalAlpha=S((1-p)/.4)*(start===14.1?fade:1);label(['💸','✨','🎁','💗'][j%4],X,Y,26*bounce(p*6),ice,emoji,.4*sin(j+p*6))}}
+ c.globalAlpha=1
+}
+let start=performance.now(),last=start,moved=0
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(burst>=0&&(clock-burst+20)%20>2.7)burst=-100;clock=Math.max(0,now-start)/1000%20;if(!drag){rot+=velocity*dt;velocity*=exp(-dt*3)}emerald=1-S((clock-7.2)/1.45)+S((clock-13.4)/1.45);draw(clock);requestAnimationFrame(loop)}
+let pointer=null,py=0
+cv.onpointerdown=e=>{if(drag||e.button!==0)return;pointer=e.pointerId;cv.setPointerCapture(pointer);drag=true;px=e.clientX;py=e.clientY;moved=0;velocity=0}
+cv.onpointermove=e=>{if(drag&&e.pointerId===pointer){let dx=e.clientX-px;px=e.clientX;moved+=abs(dx)+abs(e.clientY-py);py=e.clientY;rot+=dx*5/cv.clientWidth;velocity=max(-4,min(4,dx*.24))}}
+cv.onpointerup=e=>{if(pointer!==e.pointerId)return;drag=false;pointer=null;if(moved<10){tryMusic();burst=clock;card=(card+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;velocity=0}}
+cv.onlostpointercapture=cv.onpointercancel=e=>{if(pointer===e.pointerId){drag=false;pointer=null;velocity=0}};requestAnimationFrame(loop)
+
+// controls
+const sound=document.querySelector('#sound'),song=document.querySelector('#song')
+
+song.onplaying=()=>{sound.textContent='♫ 暂停';sound.setAttribute('aria-pressed','true')}
+song.onpause=()=>{sound.textContent='♫ 音乐';sound.setAttribute('aria-pressed','false')}
+let manualPause=false
+function tryMusic(){
+ if(manualPause||!song.paused)return
+ try{
+  const pending=song.play()
+  if(pending)pending.catch(()=>{if(song.paused&&!manualPause)sound.textContent='♫ 音乐'})
+ }catch{sound.textContent='♫ 音乐'}
+}
+sound.onclick=()=>{
+ if(song.paused){manualPause=false;tryMusic()}
+ else{manualPause=true;song.pause()}
+}
+cv.addEventListener('click',tryMusic)
+document.addEventListener('WeixinJSBridgeReady',tryMusic,{once:true})
+tryMusic()
+</script></html>
