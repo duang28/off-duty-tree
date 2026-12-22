@@ -13,7 +13,7 @@ let seed=421,rand=()=> (seed=seed*16807%2147483647)/2147483647,S=x=>(x=min(1,max
 function layer(w,h){let v=document.createElement('canvas');v.width=w;v.height=h;return v}
 function haze(g,x,y,r,col){let a=g.createRadialGradient(x,y,0,x,y,r);a.addColorStop(0,col);a.addColorStop(1,'transparent');g.fillStyle=a;g.fillRect(x-r,y-r,2*r,2*r)}
 let bg=layer(1080,1560),g=bg.getContext('2d');g.scale(1.5,1.5);g.fillStyle='#080921';g.fillRect(0,0,720,1040)
-haze(g,358,492,520,'#28226b');haze(g,228,607,345,'#16436799');haze(g,475,655,302,'#66388766');haze(g,350,227,210,'#51418088')
+haze(g,358,492,520,'#1d1a50');haze(g,228,607,345,'#16436799');haze(g,475,655,302,'#66388766');haze(g,350,227,210,'#51418088')
 for(let i=0;i<45000;i++){g.fillStyle=i%2?'#ffffff0a':'#00000011';g.fillRect(rand()*720,rand()*1040,.8,.8)}
 let cache=new Map
 function glyph(txt,x,y,size,col=ice,font=mono,angle=0,shine=0,align=0){
@@ -32,20 +32,20 @@ function label(txt,x,y,size,col=ice,font=mono,angle=0,shine=0,align=0){
  else glyph(txt,x,y,size,dest,font,angle,shine,align)
 }
 let sky=layer(360,520),p=sky.getContext('2d');p.scale(.5,.5)
-let base=p.createLinearGradient(0,0,0,1040);base.addColorStop(0,'#08745b');base.addColorStop(.44,'#032521');base.addColorStop(1,'#021311')
+let base=p.createLinearGradient(0,0,0,1040);base.addColorStop(0,'#04392f');base.addColorStop(.44,'#021e1b');base.addColorStop(1,'#021311')
 function light(x,y,w,h,color,ang=0){p.save();p.translate(x,y);p.rotate(ang);p.scale(w,h);let l=p.createRadialGradient(0,0,0,0,0,1);l.addColorStop(0,color);l.addColorStop(1,color.slice(0,7)+'00');p.fillStyle=l;p.fillRect(-1,-1,2,2);p.restore()}
 function backdrop(a){
  let pulse=.5-.5*cos(3*a)
  if(emerald<1){
  c.drawImage(bg,0,0,720,1040);c.globalAlpha=.23+.77*pulse
- haze(c,399,357,495,'#9756ff75');haze(c,237,579,360,'#4bbdff58');haze(c,420,642,290,'#e850974a');c.globalAlpha=1}
+ haze(c,399,357,495,'#9756ff47');haze(c,237,579,360,'#4bbdff38');haze(c,420,642,290,'#e8509733');c.globalAlpha=1}
  if(emerald>0){
  p.fillStyle=base;p.fillRect(0,0,720,1040)
- light(600+105*sin(a),260+56*cos(a),116,550,'#00febc49',.66+.16*cos(a))
- light(530+98*sin(a+.4),130,51,482,'#5effdc31',.63+.22*cos(a))
- light(186+86*cos(a),134,128,510,'#23d8ae42',.53+.16*sin(a))
+ light(600+105*sin(a),260+56*cos(a),116,550,'#00febc31',.66+.16*cos(a))
+ light(530+98*sin(a+.4),130,51,482,'#5effdc20',.63+.22*cos(a))
+ light(186+86*cos(a),134,128,510,'#23d8ae2b',.53+.16*sin(a))
  light(90+74*sin(a),442,90,548,'#14f98b29',.44+.2*cos(a))
- light(382,502,349,365,'#07b48442');light(360,740,240+22*pulse,37,'#13efa85b');light(360,754,120,94,'#00e08e25')
+ light(382,502,349,365,'#07b4842a');
  c.globalAlpha=emerald;c.drawImage(sky,0,0,720,1040);c.globalAlpha=1}
 }
 
@@ -110,7 +110,7 @@ function draw(t){
  c.setTransform(w/720,0,0,h/1040,0,0);c.globalAlpha=1;backdrop(a)
  for(let [x,y,z,p] of dust){let X=x+10*sin(a+p),Y=(y+t/20*1040*(z>.92?2:1))%1040;c.globalAlpha=(.36+.26*sin(4*a+p))*(Y>800?.36:1);if(z>.94)flare(X,Y,3+3*z,ice,p+a);else{c.fillStyle=ice;c.fillRect(X,Y,z*2+.4,z*2+.4)}}
  c.globalAlpha=1;c.setTransform(unit,0,0,unit,ox,oy)
- let things=[],spin=rot+.295*(t-17.7)+.35*sin((t-17.7)*.56),open=S((t-.15)/.9)*fade
+ c.globalAlpha=emerald*fade;c.save();c.translate(360,738);c.scale(1,.15);haze(c,0,0,235,'#13efa856');c.restore();c.globalAlpha=1;let things=[],spin=rot+.295*(t-17.7)+.35*sin((t-17.7)*.56),open=S((t-.15)/.9)*fade
  c.globalAlpha=open
  for(let j=0;j<3;j++){c.strokeStyle=['#fed1a8aa','#ffa5bc77','#b7cdff44'][j];c.lineWidth=1.2;c.beginPath();c.ellipse(360,738,52+j*21,7+j*3,0,0,T);c.stroke()}
  label('|||',360,717,26,gold,mono,0,1)
