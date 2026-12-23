@@ -4,8 +4,32 @@
 <meta property="og:description" content="听说点一下，明年只加薪，不加班。🎁">
 <meta property="og:image" content="https://duang28.github.io/off-duty-tree/cover.jpg">
 <meta property="og:type" content="website">
-<style>*{box-sizing:border-box;margin:0}html,body{background:#021311;overflow:hidden}main{position:relative;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}nav{position:relative;margin:0 auto;max-width:860px;display:flex;align-items:center;justify-content:space-between;padding:8px 16px;color:#fff8e7;font:12px monospace;letter-spacing:1px;pointer-events:none}button{pointer-events:auto;border:1px solid #ffffff42;border-radius:32px;color:#fff8eb;background:#00191350;font:500 14px system-ui,sans-serif;padding:0 15px;min-height:44px;cursor:pointer;touch-action:manipulation}button:active{transform:scale(.95)}button[aria-pressed=true]{background:#ffffff22}button:focus-visible{outline:2px solid #fff}</style><main>
-<canvas width="1080" height="1560" aria-label="圣诞许愿树 · 轻触抽取打工人圣诞愿望，左右拖动旋转圣诞树"></canvas><nav>ART LABORATORY<button id="sound" title="铃儿响叮当 · Jingle Bells" aria-pressed="false">♫ 音乐</button></nav>
+<style>*{box-sizing:border-box;margin:0}html,body{background:#021311;overflow:hidden}main{position:relative;height:100vh;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}canvas{display:block;position:absolute;inset:0;width:100%;height:100%;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+nav{position:relative;margin:0 auto;max-width:860px;display:flex;align-items:center;justify-content:space-between;padding:10px 19px;color:#fffcf2;font:400 15px/1 Arial,"Liberation Sans","DejaVu Sans",system-ui,sans-serif;pointer-events:none}
+.brand,#sound{display:flex;align-items:center}
+.brand{gap:7px}
+#sound{--accent:#97ffda;position:relative;pointer-events:auto;appearance:none;border:0;color:inherit;background:transparent;font:400 14px/1 system-ui,sans-serif;min-height:44px;padding:0 9px;margin-right:-9px;gap:9px;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#sound:focus-visible{outline:2px solid var(--accent);border-radius:8px}
+#sound::before{content:"";position:absolute;inset:0 -10px;pointer-events:none;background:radial-gradient(ellipse closest-side,var(--accent),transparent);opacity:.09;transition:opacity .3s}
+#sound[aria-pressed=true]::before{opacity:.2}
+.symbol{width:21px;height:22px;position:relative;color:var(--accent)}
+.note,.spark{position:absolute;fill:currentColor}
+.note{top:2px;left:0;filter:drop-shadow(0 0 3px currentColor);transform-origin:center}
+.spark{color:#ffefbe;right:0;top:-2px}
+.spark.small{color:var(--accent);right:-2px;top:3px}
+#sound[aria-pressed=true] .spark{animation:twinkle 1.6s ease-in-out infinite}
+#sound[aria-pressed=true] .small{animation-delay:-.6s}
+@keyframes twinkle{0%,100%{opacity:.55;transform:scale(.75)}48%{opacity:1;transform:scale(1.14)}}
+@media(prefers-reduced-motion:reduce){#sound[aria-pressed=true] .spark{animation:none}}
+</style><main>
+<canvas width="1080" height="1560" aria-label="圣诞许愿树 · 轻触抽取打工人圣诞愿望，左右拖动旋转圣诞树"></canvas><nav>
+<span class="brand"><svg aria-hidden="true" width="16" height="16" viewBox="-1 -1 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 14.5C6.5 13 0 9 0 4.9C0 .35 5 -.3 8 3.45C11 -.3 16 .35 16 4.9C16 9 9.5 13 8 14.5Z"/></svg>Art Lab</span>
+<button id="sound" title="铃儿响叮当 · Jingle Bells" aria-pressed="false" aria-label="背景音乐">
+<span class="symbol" aria-hidden="true">
+<svg class="note" width="18" height="18" viewBox="-9 -9 18 18"><path d="M-4 -5L7 -7.5V3.2H5.4V-4.1L-2.4 -2.3V5H-4Z"/><ellipse cx="-5.45" cy="5.4" rx="3.15" ry="2.45" transform="rotate(-18 -5.45 5.4)"/><ellipse cx="3.95" cy="3.4" rx="3.15" ry="2.45" transform="rotate(-18 3.95 3.4)"/></svg>
+<svg class="spark" width="8" height="8" viewBox="0 0 8 8"><path d="M4 0Q4.5 3.5 8 4Q4.5 4.5 4 8Q3.5 4.5 0 4Q3.5 3.5 4 0"/></svg>
+<svg class="spark small" width="4" height="4" viewBox="0 0 8 8"><path d="M4 0Q4.5 3.5 8 4Q4.5 4.5 4 8Q3.5 4.5 0 4Q3.5 3.5 4 0"/></svg>
+</span>音乐</button></nav>
 <audio id="song" loop preload="auto" src="bells.mp3"></audio>
 </main><script>
 const cv=document.querySelector('canvas'),c=cv.getContext('2d'),{sin,cos,exp,PI,pow,abs,min,max}=Math,T=2*PI,mono='"Menlo","DejaVu Sans Mono",monospace',face='"Arial","DejaVu Sans","Noto Sans CJK SC",sans-serif',emoji='"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji"',pink='#ffa3c7',mint='#7affdf',ice='#d7eeff',gold='#ffe196',violet='#bfabff'
@@ -144,7 +168,7 @@ function draw(t){
  c.globalAlpha=1
 }
 let start=performance.now(),last=start,moved=0
-function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(burst>=0&&(clock-burst+20)%20>2.7)burst=-100;clock=Math.max(0,now-start)/1000%20;if(!drag){rot+=velocity*dt;velocity*=exp(-dt*3)}emerald=1-S((clock-7.2)/1.45)+S((clock-13.4)/1.45);draw(clock);requestAnimationFrame(loop)}
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(burst>=0&&(clock-burst+20)%20>2.7)burst=-100;clock=Math.max(0,now-start)/1000%20;if(!drag){rot+=velocity*dt;velocity*=exp(-dt*3)}emerald=1-S((clock-7.2)/1.45)+S((clock-13.4)/1.45);updateMusic(now,dt);draw(clock);requestAnimationFrame(loop)}
 let pointer=null,py=0
 cv.onpointerdown=e=>{if(drag||e.button!==0)return;pointer=e.pointerId;cv.setPointerCapture(pointer);drag=true;px=e.clientX;py=e.clientY;moved=0;velocity=0}
 cv.onpointermove=e=>{if(drag&&e.pointerId===pointer){let dx=e.clientX-px;px=e.clientX;moved+=abs(dx)+abs(e.clientY-py);py=e.clientY;rot+=dx*5/cv.clientWidth;velocity=max(-4,min(4,dx*.24))}}
@@ -154,15 +178,33 @@ cv.onlostpointercapture=cv.onpointercancel=e=>{if(pointer===e.pointerId){drag=fa
 // controls
 const sound=document.querySelector('#sound'),song=document.querySelector('#song')
 
-song.onplaying=()=>{sound.textContent='♫ 暂停';sound.setAttribute('aria-pressed','true')}
-song.onpause=()=>{sound.textContent='♫ 音乐';sound.setAttribute('aria-pressed','false')}
+const note=sound.querySelector('.note'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let playing=false,accent=-1,volumeMotion=0
+function setPlaying(value){
+ playing=value
+ sound.setAttribute('aria-pressed',String(value))
+}
+function updateMusic(now,dt){
+ const step=Math.round(emerald*100)
+ if(accent!==step){
+  accent=step
+  sound.style.setProperty('--accent','rgb('+[198-47*emerald,175+80*emerald,255-37*emerald].map(Math.round).join(',')+')')
+ }
+ if(!playing&&volumeMotion===0)return
+ volumeMotion=min(1,max(0,volumeMotion+(playing?1:-1)*dt/.30))
+ const phase=now*T/1600,k=reduce.matches?0:S(volumeMotion)
+ note.style.transform='rotate('+8*sin(phase)*k+'deg) scale('+(1+.06*(1+sin(phase))*k)+')'
+ note.style.opacity=.8+S(volumeMotion)*(.13+.07*sin(phase))
+}
+song.onplaying=()=>setPlaying(true)
+song.onpause=song.onwaiting=song.onerror=()=>setPlaying(false)
 let manualPause=false
 function tryMusic(){
  if(manualPause||!song.paused)return
  try{
   const pending=song.play()
-  if(pending)pending.catch(()=>{if(song.paused&&!manualPause)sound.textContent='♫ 音乐'})
- }catch{sound.textContent='♫ 音乐'}
+  if(pending)pending.catch(()=>{if(song.paused&&!manualPause)setPlaying(false)})
+ }catch{setPlaying(false)}
 }
 sound.onclick=()=>{
  if(song.paused){manualPause=false;tryMusic()}
