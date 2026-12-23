@@ -129,6 +129,50 @@ function fit(){
  ty=land?top+H*.5-ts*895:oy+unit*777+gap*.21-ts*777
 }
 fit();new ResizeObserver(fit).observe(cv.parentNode);window.addEventListener('resize',fit)
+// Store each tap in viewport-relative coordinates so rotation and canvas scaling
+// never shift an effect toward the tree's origin.
+const sprays=[]
+const sets=['💸💰✨🎁⭐💗','🎄🎉🎁✨💗⭐','🧧💸✨💰🎁💗','☕🍪✨🍓🎁💛','💤🌙⭐🧸💗✨','🍗🍪🍓✨🎁💛']
+const wishSet=[0,0,2,1,1,4,3,4,1,0,1,4,5,0,2,0,1,1,0,0]
+function addSpray(e){
+ const rect=cv.getBoundingClientRect()
+ sprays.push({x:(e.clientX-rect.left)/rect.width,y:(e.clientY-rect.top)/rect.height,
+   at:performance.now(),icons:Array.from(sets[wishSet[card]]),seed:Math.random()*T})
+ if(sprays.length>5)sprays.shift()
+}
+function drawSprays(now){
+ while(sprays.length && now-sprays[0].at>1900)sprays.shift()
+ if(!sprays.length)return
+ c.save()
+ const scale=min(w/720,h/660),W=w/scale,H=h/scale
+ c.setTransform(scale,0,0,scale,0,0)
+ for(const tap of sprays){
+  const u=max(0,(now-tap.at)/1000),x=W*tap.x,y=H*tap.y
+  if(u<.52){
+   c.globalAlpha=.8*(1-S(u/.52))
+   c.lineWidth=2.7;c.strokeStyle='#fffce7'
+   for(const r of [21+89*(1-exp(-6*u)),16+64*(1-exp(-6*u))]){
+    c.beginPath();c.arc(x,y,r,0,T);c.stroke()
+   }
+   c.globalAlpha=1-S(u/.29);haze(c,x,y,108,'#fff6bfce')
+   c.fillStyle='#fffce7';c.beginPath();c.arc(x,y,7,0,T);c.fill()
+  }
+  const edge=max(-1,min(1,(.5-tap.x)*2)),lift=.06+.94*S(y/360)
+  for(let i=0;i<61;i++){
+   const a=u-(i%7)*.012-(i%3===0 ? .055 : 0)
+   if(a<=0)continue
+   const f=sin(i*18.12+tap.seed),k=cos(i*2.399+tap.seed),side=sin(i*2.399+tap.seed)
+   const dx=(side*(145+163*(.5+.5*f))*(1-.37*abs(edge))+edge*193)*1.62*(1-exp(-1.8*a))
+   const X=x+dx+12*a*sin(i+5*a),Y=y-(620*lift+235*k+95*f)*a+515*a*a
+   if(Y>H+45||Y< -45||X< -45||X>W+45)continue
+   c.globalAlpha=1-S((a-1.06)/.84)
+   if(i<27)label(tap.icons[i%tap.icons.length],X,Y,(36+11*f)*bounce(a*7),ice,emoji,side*(.18+1.5*a))
+   else flare(X,Y,4+4*(.5+.5*k),i%2?gold:ice,a*3)
+  }
+ }
+ c.restore()
+}
+
 function draw(t){
  let a=t*T/20,fade=S((20-t)/.65)
  c.setTransform(w/720,0,0,h/1040,0,0);c.globalAlpha=1;backdrop(a)
@@ -164,15 +208,15 @@ function draw(t){
  else{let e=bounce(dt*1.25);c.globalAlpha=S(dt/.32)*fade;label('Merry Christmas',360,865+18*(1-e),55*e,'#fff1d3','Georgia,"Times New Roman",serif',0,1)}
  c.globalAlpha=active?1:fade;label(active?wishes[card]:caption,360,927,26,active?gold:ice,cn)
  c.globalAlpha=.88;label(n===8?'18:01    /    life.start()':film?'O F F   D U T Y     /     2 0 2 6':'轻点抽愿望    ·    滑动旋转',360,990,22,violet,n===8||film?mono:cn)
- c.setTransform(unit,0,0,unit,ox,oy);for(let start of [14.1,burst]){if(start<0)continue;let u=((t-start+20)%20)/2;if(u<0||u>1)continue;for(let j=0;j<24;j++){let p=u-j*.008;if(p<0)continue;let X=360+sin(j*21)*320*(1-exp(-3*p)),Y=796-(720+270*cos(j*24))*p+253*p*p;c.globalAlpha=S((1-p)/.4)*(start===14.1?fade:1);label(['💸','✨','🎁','💗'][j%4],X,Y,26*bounce(p*6),ice,emoji,.4*sin(j+p*6))}}
+ c.setTransform(unit,0,0,unit,ox,oy);if(!active&&t>=14.1&&t<=16.1){let u=(t-14.1)/2;for(let j=0;j<24;j++){let p=u-j*.008;if(p<0)continue;let X=360+sin(j*21)*320*(1-exp(-3*p)),Y=796-(720+270*cos(j*24))*p+253*p*p;c.globalAlpha=S((1-p)/.4)*fade;label(['💸','✨','🎁','💗'][j%4],X,Y,26*bounce(p*6),ice,emoji,.4*sin(j+p*6))}}
  c.globalAlpha=1
 }
 let start=performance.now(),last=start,moved=0
-function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(burst>=0&&(clock-burst+20)%20>2.7)burst=-100;clock=Math.max(0,now-start)/1000%20;if(!drag){rot+=velocity*dt;velocity*=exp(-dt*3)}emerald=1-S((clock-7.2)/1.45)+S((clock-13.4)/1.45);updateMusic(now,dt);draw(clock);requestAnimationFrame(loop)}
-let pointer=null,py=0
-cv.onpointerdown=e=>{if(drag||e.button!==0)return;pointer=e.pointerId;cv.setPointerCapture(pointer);drag=true;px=e.clientX;py=e.clientY;moved=0;velocity=0}
-cv.onpointermove=e=>{if(drag&&e.pointerId===pointer){let dx=e.clientX-px;px=e.clientX;moved+=abs(dx)+abs(e.clientY-py);py=e.clientY;rot+=dx*5/cv.clientWidth;velocity=max(-4,min(4,dx*.24))}}
-cv.onpointerup=e=>{if(pointer!==e.pointerId)return;drag=false;pointer=null;if(moved<10){tryMusic();burst=clock;card=(card+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;velocity=0}}
+function loop(now){let dt=Math.min(.05,(now-last)/1000);last=now;if(burst>=0&&(clock-burst+20)%20>2.7)burst=-100;clock=Math.max(0,now-start)/1000%20;if(!drag){rot+=velocity*dt;velocity*=exp(-dt*3)}emerald=1-S((clock-7.2)/1.45)+S((clock-13.4)/1.45);updateMusic(now,dt);draw(clock);drawSprays(now);requestAnimationFrame(loop)}
+let pointer=null,py=0,downX=0,downY=0
+cv.onpointerdown=e=>{if(drag||e.button!==0)return;pointer=e.pointerId;cv.setPointerCapture(pointer);drag=true;px=downX=e.clientX;py=downY=e.clientY;moved=0;velocity=0}
+cv.onpointermove=e=>{if(drag&&e.pointerId===pointer){let dx=e.clientX-px;px=e.clientX;moved=max(moved,Math.hypot(e.clientX-downX,e.clientY-downY));py=e.clientY;rot+=dx*5/cv.clientWidth;velocity=max(-4,min(4,dx*.24))}}
+cv.onpointerup=e=>{if(pointer!==e.pointerId)return;drag=false;pointer=null;if(moved<10&&Math.hypot(e.clientX-downX,e.clientY-downY)<10){tryMusic();burst=clock;card=(card+1+Math.floor(Math.random()*(wishes.length-1)))%wishes.length;addSpray(e);velocity=0}}
 cv.onlostpointercapture=cv.onpointercancel=e=>{if(pointer===e.pointerId){drag=false;pointer=null;velocity=0}};requestAnimationFrame(loop)
 
 // controls
