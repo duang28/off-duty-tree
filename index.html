@@ -13,8 +13,12 @@ nav{position:relative;margin:0 auto;max-width:860px;display:flex;align-items:cen
 #sound::before{content:"";position:absolute;inset:0 -10px;pointer-events:none;background:radial-gradient(ellipse closest-side,var(--accent),transparent);opacity:.09;transition:opacity .3s}
 #sound[aria-pressed=true]::before{opacity:.2}
 .symbol{width:21px;height:22px;position:relative;color:var(--accent)}
-.note,.spark{position:absolute;fill:currentColor}
-.note{top:2px;left:0;filter:drop-shadow(0 0 3px currentColor);transform-origin:center}
+.spark{position:absolute;fill:currentColor}
+.equalizer{position:absolute;left:0;top:1px;height:20px;display:flex;align-items:center;gap:1.6px;filter:drop-shadow(0 0 3px var(--accent))}
+.equalizer i{width:2.25px;height:5px;border-radius:2px;background:currentColor;transition:height .25s ease-out}
+.equalizer i:nth-child(3){color:#fff}
+#sound[aria-pressed=true] .equalizer i{transition:none}
+#play-state{width:3em;white-space:nowrap}
 .spark{color:#ffefbe;right:0;top:-2px}
 .spark.small{color:var(--accent);right:-2px;top:3px}
 #sound[aria-pressed=true] .spark{animation:twinkle 1.6s ease-in-out infinite}
@@ -26,10 +30,10 @@ nav{position:relative;margin:0 auto;max-width:860px;display:flex;align-items:cen
 <span class="brand"><svg aria-hidden="true" width="16" height="16" viewBox="-1 -1 18 18" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M8 14.5C6.5 13 0 9 0 4.9C0 .35 5 -.3 8 3.45C11 -.3 16 .35 16 4.9C16 9 9.5 13 8 14.5Z"/></svg>Art Lab</span>
 <button id="sound" title="铃儿响叮当 · Jingle Bells" aria-pressed="false" aria-label="背景音乐">
 <span class="symbol" aria-hidden="true">
-<svg class="note" width="18" height="18" viewBox="-9 -9 18 18"><path d="M-4 -5L7 -7.5V3.2H5.4V-4.1L-2.4 -2.3V5H-4Z"/><ellipse cx="-5.45" cy="5.4" rx="3.15" ry="2.45" transform="rotate(-18 -5.45 5.4)"/><ellipse cx="3.95" cy="3.4" rx="3.15" ry="2.45" transform="rotate(-18 3.95 3.4)"/></svg>
+<span class="equalizer"><i></i><i></i><i></i><i></i><i></i></span>
 <svg class="spark" width="8" height="8" viewBox="0 0 8 8"><path d="M4 0Q4.5 3.5 8 4Q4.5 4.5 4 8Q3.5 4.5 0 4Q3.5 3.5 4 0"/></svg>
 <svg class="spark small" width="4" height="4" viewBox="0 0 8 8"><path d="M4 0Q4.5 3.5 8 4Q4.5 4.5 4 8Q3.5 4.5 0 4Q3.5 3.5 4 0"/></svg>
-</span>音乐</button></nav>
+</span><span id="play-state">已暂停</span></button></nav>
 <audio id="song" loop preload="auto" src="bells.mp3"></audio>
 </main><script>
 const cv=document.querySelector('canvas'),c=cv.getContext('2d'),{sin,cos,exp,PI,pow,abs,min,max}=Math,T=2*PI,mono='"Menlo","DejaVu Sans Mono",monospace',face='"Arial","DejaVu Sans","Noto Sans CJK SC",sans-serif',emoji='"Apple Color Emoji","Noto Color Emoji","Segoe UI Emoji"',pink='#ffa3c7',mint='#7affdf',ice='#d7eeff',gold='#ffe196',violet='#bfabff'
@@ -222,10 +226,12 @@ cv.onlostpointercapture=cv.onpointercancel=e=>{if(pointer===e.pointerId){drag=fa
 // controls
 const sound=document.querySelector('#sound'),song=document.querySelector('#song')
 
-const note=sound.querySelector('.note'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
-let playing=false,accent=-1,volumeMotion=0
+const bars=sound.querySelectorAll('.equalizer i'),stateText=sound.querySelector('#play-state'),reduce=matchMedia('(prefers-reduced-motion: reduce)')
+let playing=false,accent=-1
 function setPlaying(value){
  playing=value
+ stateText.textContent=value?'播放中':'已暂停'
+ if(!value)bars.forEach(bar=>bar.style.height='5px')
  sound.setAttribute('aria-pressed',String(value))
 }
 function updateMusic(now,dt){
@@ -234,11 +240,13 @@ function updateMusic(now,dt){
   accent=step
   sound.style.setProperty('--accent','rgb('+[198-47*emerald,175+80*emerald,255-37*emerald].map(Math.round).join(',')+')')
  }
- if(!playing&&volumeMotion===0)return
- volumeMotion=min(1,max(0,volumeMotion+(playing?1:-1)*dt/.30))
- const phase=now*T/1600,k=reduce.matches?0:S(volumeMotion)
- note.style.transform='rotate('+8*sin(phase)*k+'deg) scale('+(1+.06*(1+sin(phase))*k)+')'
- note.style.opacity=.8+S(volumeMotion)*(.13+.07*sin(phase))
+ if(!playing)return
+ // Use playback time so the wave follows the 96 BPM arrangement and pauses with it.
+ const beat=song.currentTime*T/.625
+ bars.forEach((bar,i)=>{
+  const energy=reduce.matches?1:.5+.35*cos(beat-i*1.13)+.15*sin(2*beat+i*1.7)
+  bar.style.height=(4+[5,11,15,10,5][i]*energy).toFixed(2)+'px'
+ })
 }
 song.onplaying=()=>setPlaying(true)
 song.onpause=song.onwaiting=song.onerror=()=>setPlaying(false)
